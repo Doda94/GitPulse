@@ -4,18 +4,33 @@ A native macOS menu bar app that surfaces your GitHub notifications, review requ
 
 ## Requirements
 
-- macOS 13+ and Xcode / Swift 5.9+ toolchain
+- macOS 13+ (Xcode / Swift 5.9+ toolchain only to build from source)
 - The GitHub CLI (`gh`) installed and logged in (`gh auth login`). GitPulse runs `gh auth token` and calls the GitHub API directly; the token is kept in memory only and never stored or logged.
 - For orgs with SAML SSO, authorize the token for the org (https://github.com/settings/tokens, or `gh auth refresh`). GitPulse shows an "Authorize SSO" button when GitHub reports it.
 
-## Build and install
+## Install
+
+With `gh` logged in, one command installs to `~/Applications` and launches it:
+
+```sh
+gh api repos/Doda94/GitPulse/contents/install.sh -H "Accept: application/vnd.github.raw" | bash
+```
+
+It downloads the DMG from the latest GitHub release, or clones and builds from source if there is no release (pass `--source` to always build; `INSTALL_DIR=/Applications` to change the destination).
+
+Or download `GitPulse-<version>.dmg` from Releases and drag the app to Applications. The app is ad-hoc signed, not notarized, so a browser-downloaded copy is blocked on first open: allow it under System Settings → Privacy & Security → Open Anyway, or run `xattr -dr com.apple.quarantine /Applications/GitPulse.app`. The install script avoids this.
+
+## Build
 
 ```sh
 swift build                 # debug build
 ./build.sh                  # release build -> build/GitPulse.app (ad-hoc signed)
 ./build.sh install          # build, copy to ~/Applications, launch
 ./build.sh run              # build and open from build/
+VERSION=1.0 ./build.sh dmg  # universal build -> build/GitPulse-1.0.dmg
 ```
+
+To publish a release the installer can find: `gh release create v1.0 build/GitPulse-1.0.dmg`.
 
 A real `.app` bundle with a bundle id is required for macOS notifications; `build.sh` creates it (`LSUIElement=true`, no Dock icon).
 
