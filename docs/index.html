@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#1D46C9">
 <link rel="icon" type="image/png" href="images/icon.png">
 <link rel="apple-touch-icon" href="images/icon.png">
+<link rel="stylesheet" href="try.css">
+<script>document.documentElement.classList.add("js")</script>
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GitPulse">
@@ -153,6 +155,7 @@ footer a:hover { color: var(--ink); }
   <div class="wrap">
     <nav>
       <a class="brand" href="#"><img src="images/icon.png" alt="">GitPulse</a>
+      <a class="link optional" href="#try">Try it</a>
       <a class="link optional" href="#features">Features</a>
       <a class="link optional" href="#install">Install</a>
       <a class="link" href="https://github.com/Doda94/GitPulse">GitHub</a>
@@ -166,7 +169,7 @@ footer a:hover { color: var(--ink); }
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>
             Download for macOS
           </a>
-          <a class="btn ghost" href="#install">Install with one command</a>
+          <a class="btn ghost" href="#try">Try it in your browser</a>
         </div>
         <p class="meta">Free and open source · macOS 13 or later · Apple Silicon and Intel</p>
       </div>
@@ -180,10 +183,12 @@ footer a:hover { color: var(--ink); }
 <main>
   <section>
     <div class="wrap">
+      <div class="reveal">
       <p class="eyebrow">Three lists</p>
       <h2>Everything on GitHub that's waiting on you.</h2>
-      <p class="intro">Switch between three tabs, or show them as one feed with collapsible sections. Search, filter by repository, and drive everything from the keyboard.</p>
-      <div class="gallery">
+      </div>
+      <p class="intro reveal d1">Switch between three tabs, or show them as one feed with collapsible sections. Search, filter by repository, and drive everything from the keyboard.</p>
+      <div class="gallery reveal d2">
         <figure>
           <img src="images/inbox-light.png" alt="Inbox tab" loading="lazy" width="496" height="682">
           <figcaption><b>Inbox</b>Unread notifications, grouped by day or repo. Mentions and assignments stand out.</figcaption>
@@ -200,12 +205,36 @@ footer a:hover { color: var(--ink); }
     </div>
   </section>
 
-  <section id="features" class="alt">
+  <section id="try" class="alt">
+    <div class="wrap try-grid">
+      <div class="stage reveal"></div>
+      <div class="try-side reveal d1">
+        <p class="eyebrow">Try it</p>
+        <h2>Take the popover for a spin.</h2>
+        <p class="intro" style="margin-bottom: 28px">This is a working copy of the real popover with made-up data. Nothing here touches your GitHub account.</p>
+        <ol class="try-list">
+          <li data-task="tabs"><span class="n">1</span><span><b>Switch tabs</b> with the floating tab bar, or <kbd class="k">⌘1</kbd>–<kbd class="k">⌘3</kbd>.</span></li>
+          <li data-task="read"><span class="n">2</span><span><b>Mark something read:</b> hover a row and click ✓, or open it.</span></li>
+          <li data-task="undo"><span class="n">3</span><span><b>Change your mind</b> and hit Undo within 5 seconds.</span></li>
+          <li data-task="search"><span class="n">4</span><span><b>Search</b> for <i>auth</i>, <i>priya</i> or <i>#144</i>.</span></li>
+          <li data-task="keys"><span class="n">5</span><span><b>Use the keyboard:</b> click the popover, then <kbd class="k">↑</kbd> <kbd class="k">↓</kbd> and <kbd class="k">E</kbd>.</span></li>
+          <li data-task="banner"><span class="n">6</span><span><b>Click a banner</b> when a new notification arrives.</span></li>
+        </ol>
+        <div class="try-buttons">
+          <button class="primary" type="button" data-try="notify">Send a notification</button>
+          <button type="button" data-try="dark">Dark mode</button>
+          <button type="button" data-try="reset">Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
     <div class="wrap">
       <p class="eyebrow">Features</p>
       <h2>Small, native and quiet until it matters.</h2>
       <p class="intro">Built in SwiftUI, with Liquid Glass on macOS 26 and native materials on older versions.</p>
-      <div class="features">
+      <div class="features reveal">
         <div class="feature">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></div>
           <h3>Banners for what's new</h3>
@@ -240,12 +269,12 @@ footer a:hover { color: var(--ink); }
     </div>
   </section>
 
-  <section id="install">
+  <section id="install" class="alt">
     <div class="wrap">
       <p class="eyebrow">Install</p>
       <h2>Up and running in a minute.</h2>
       <p class="intro">GitPulse reads your GitHub login from the <a href="https://cli.github.com">GitHub CLI</a>, so set that up first: <code style="font: 16px ui-monospace, Menlo, monospace">brew install gh</code> and <code style="font: 16px ui-monospace, Menlo, monospace">gh auth login</code>.</p>
-      <div class="steps">
+      <div class="steps reveal">
         <div class="step wide">
           <div class="tag">Recommended</div>
           <h3>One command</h3>
@@ -273,7 +302,7 @@ cd GitPulse && ./build.sh install</pre>
     </div>
   </section>
 
-  <section class="alt">
+  <section>
     <div class="wrap faq">
       <p class="eyebrow">FAQ</p>
       <h2>Questions</h2>
@@ -306,7 +335,13 @@ cd GitPulse && ./build.sh install</pre>
   </div>
 </footer>
 
+<script src="try.js"></script>
 <script>
+const reveal = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); reveal.unobserve(e.target); }
+}, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach((el) => reveal.observe(el));
+
 document.querySelectorAll("pre.copyable").forEach((pre) => {
   const button = document.createElement("button");
   button.className = "copy";
