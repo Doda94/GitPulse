@@ -204,7 +204,10 @@ struct HoverRow<Content: View, Actions: View>: View {
             }
         }
         .padding(.horizontal, 6)
-        .onHover { h in withAnimation(.easeOut(duration: 0.12)) { hovering = h } }
+        .onHover { h in
+            guard !Demo.showcase else { return } // the pointer shouldn't light up rows in screenshots
+            withAnimation(.easeOut(duration: 0.12)) { hovering = h }
+        }
     }
 }
 

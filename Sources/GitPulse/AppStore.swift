@@ -115,7 +115,18 @@ final class AppStore: ObservableObject {
         guard !started else { return }
         started = true
         applyAppearance()
+        if Demo.isOn { loadDemoData(); return }
         startLoops()
+    }
+
+    /// `--demo`: made-up data, no network (see Demo.swift).
+    private func loadDemoData() {
+        login = Demo.login
+        Demo.orgAvatar = Demo.orgAvatarURL()?.absoluteString
+        rawNotifications = Demo.notifications
+        reviewRequests = Demo.reviewRequests
+        myPRs = Demo.myPRs
+        lastUpdated = Date().addingTimeInterval(-40)
     }
 
     private func applyAppearance() {
@@ -190,6 +201,7 @@ final class AppStore: ObservableObject {
     }
 
     func refreshNow() {
+        guard !Demo.isOn else { return }
         lastOpenRefresh = Date()
         Task { await self.refreshGraphQL() }
         Task { await self.refreshNotifications(conditional: false) }
@@ -293,10 +305,12 @@ final class AppStore: ObservableObject {
     // MARK: Popover lifecycle
 
     func popoverOpened() {
+        if Demo.isOn { newSince = Demo.newSince; return }
         newSince = UserDefaults.standard.object(forKey: Prefs.lastClosedKey) as? Date ?? .distantFuture
     }
 
     func popoverClosed() {
+        guard !Demo.isOn else { return }
         UserDefaults.standard.set(Date(), forKey: Prefs.lastClosedKey)
     }
 
@@ -363,6 +377,7 @@ final class AppStore: ObservableObject {
         pendingReads[id] = nil
         rawNotifications.removeAll { $0.id == id }
         pendingReadIDs.remove(id)
+        guard !Demo.isOn else { return }
         do {
             try await client.markThreadRead(id)
         } catch {
@@ -384,6 +399,7 @@ final class AppStore: ObservableObject {
         pendingReadIDs = []
         rawNotifications = []
         showToast("\(n) threads marked read on GitHub")
+        guard !Demo.isOn else { return }
         Task {
             do {
                 try await client.markAllRead()

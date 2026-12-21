@@ -20,8 +20,9 @@ enum Main {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
-        NotificationManager.shared.configure()
+        if !Demo.isOn { NotificationManager.shared.configure() }
         AppStore.shared.start()
+        if Demo.showcase || Demo.banner { Showcase.open(store: AppStore.shared) }
 
         if CommandLine.arguments.contains("--test-notification") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
@@ -54,8 +55,11 @@ struct GitPulseApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var store = AppStore.shared
 
+    /// Showcase runs stay out of the menu bar so they don't sit next to a real GitPulse.
+    @State private var inMenuBar = !(Demo.showcase || Demo.banner)
+
     var body: some Scene {
-        MenuBarExtra {
+        MenuBarExtra(isInserted: $inMenuBar) {
             PopoverView()
                 .environmentObject(store)
         } label: {

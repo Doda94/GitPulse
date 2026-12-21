@@ -1,88 +1,159 @@
-# GitPulse
+<p align="center">
+  <img src="docs/images/banner.png" alt="GitPulse: your GitHub inbox, review requests and pull requests, in the menu bar" width="100%">
+</p>
 
-A native macOS menu bar app that surfaces your GitHub notifications, review requests and open PRs, with macOS banners for anything new. Built as a replacement for Swarmia's GitHub notification features.
+<p align="center">
+  <a href="https://github.com/Doda94/GitPulse/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/badge/download-latest%20release-2f6be6?logo=github"></a>
+  <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-black?logo=apple">
+  <img alt="Swift" src="https://img.shields.io/badge/Swift-5.9%2B-F05138?logo=swift&logoColor=white">
+  <img alt="Universal" src="https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-555">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3da639"></a>
+</p>
 
-## Requirements
+GitPulse is a native macOS menu bar app for the GitHub work that needs you: unread notifications, pull requests waiting for your review, and the state of your own PRs. New items show up as macOS banners, so you can close the GitHub tab. It started as a replacement for Swarmia's GitHub notifications.
 
-- macOS 13+ (Xcode / Swift 5.9+ toolchain only to build from source)
-- The GitHub CLI (`gh`) installed and logged in (`gh auth login`). GitPulse runs `gh auth token` and calls the GitHub API directly; the token is kept in memory only and never stored or logged.
-- For orgs with SAML SSO, authorize the token for the org (https://github.com/settings/tokens, or `gh auth refresh`). GitPulse shows an "Authorize SSO" button when GitHub reports it.
+<p align="center">
+  <img src="docs/images/inbox-light.png" alt="Inbox tab with unread notifications grouped by day" width="32%">
+  <img src="docs/images/reviews-light.png" alt="Reviews tab with PRs waiting for your review" width="32%">
+  <img src="docs/images/my-prs-dark.png" alt="My PRs tab in dark mode with CI and review status" width="32%">
+</p>
+
+## Features
+
+- **Inbox**: unread GitHub notifications, grouped by day or repo. Mentions, assignments and review requests are highlighted. Opening one marks it read, with 5 seconds to undo.
+- **Reviews**: PRs requesting your review (or your team's), with diff size and a **Waiting** chip once they're two days old.
+- **My PRs**: your open PRs with CI status, review decision and each reviewer's state at a glance.
+- **Banners**: macOS notifications for new threads, review requests and reviews on your PRs. Click one to jump to GitHub. Nothing floods you on first launch.
+- **Menu bar count**: a bell with unread inbox items plus pending reviews.
+- **Fast to drive**: search across titles, repos, people and `#numbers`; filter by repo or hide drafts; full keyboard control.
+- **Liquid Glass** on macOS 26, with material fallbacks back to macOS 13. Light, dark or system appearance.
+- **No new tokens**: it reuses your `gh` login. The token stays in memory and is never stored or logged.
+
+<p align="center">
+  <img src="docs/images/unified-dark.png" alt="Unified layout in dark mode with collapsible sections" width="32%">
+  <img src="docs/images/settings-light.png" alt="Settings" width="32%">
+</p>
 
 ## Install
 
-With `gh` logged in, one command installs to `~/Applications` and launches it:
+GitPulse needs the [GitHub CLI](https://cli.github.com), logged in:
+
+```sh
+brew install gh
+gh auth login
+```
+
+### One command (recommended)
 
 ```sh
 gh api repos/Doda94/GitPulse/contents/install.sh -H "Accept: application/vnd.github.raw" | bash
 ```
 
-It downloads the DMG from the latest GitHub release, or clones and builds from source if there is no release (pass `--source` to always build; `INSTALL_DIR=/Applications` to change the destination).
+This downloads the DMG from the [latest release](https://github.com/Doda94/GitPulse/releases/latest), installs `GitPulse.app` into `~/Applications` and launches it. Look for the bell in your menu bar. Run the same command again to update.
 
-Or download `GitPulse-<version>.dmg` from Releases and drag the app to Applications. The app is ad-hoc signed, not notarized, so a browser-downloaded copy is blocked on first open: allow it under System Settings → Privacy & Security → Open Anyway, or run `xattr -dr com.apple.quarantine /Applications/GitPulse.app`. The install script avoids this.
+Options: `bash -s -- --source` builds from source instead (needs Xcode or the Swift toolchain), and `INSTALL_DIR=/Applications` changes where it goes.
 
-## Build
+### DMG
 
-```sh
-swift build                 # debug build
-./build.sh                  # release build -> build/GitPulse.app (ad-hoc signed)
-./build.sh install          # build, copy to ~/Applications, launch
-./build.sh run              # build and open from build/
-VERSION=1.0 ./build.sh dmg  # universal build -> build/GitPulse-1.0.dmg
-```
+Download `GitPulse-<version>.dmg` from [Releases](https://github.com/Doda94/GitPulse/releases), open it and drag **GitPulse** onto **Applications**.
 
-To publish a release the installer can find: `gh release create v1.0 build/GitPulse-1.0.dmg`.
-
-A real `.app` bundle with a bundle id is required for macOS notifications; `build.sh` creates it (`LSUIElement=true`, no Dock icon).
-
-## Lists
-
-- **Inbox**: unread GitHub notifications (`GET /notifications`). `ci_activity` and `subscribed` are hidden by default. Clicking a row opens it and marks the thread read.
-- **Reviews**: open PRs requesting your review, with diff size and a "Waiting" chip after two days.
-- **My PRs**: your open PRs with draft badge, CI status (`statusCheckRollup`), review decision and per-reviewer state.
-
-Shown as a floating tab bar (Tabs) or one feed with collapsible sections (Unified). Search covers titles, repos, people and PR numbers; the filter menu picks repositories or hides drafts. A blue dot marks items newer than the last time the popover closed.
-
-Hover a row for Mark read, Copy link and Open; right-click for the same plus Open without marking read. Mark read waits 5 seconds before telling GitHub so it can be undone (GitHub can't mark a thread unread); quitting sends pending reads first.
-
-Keys: ↑/↓ select, ↩ open, E mark read, ⌘1–⌘3 tabs, ⌘F search, ⌘R refresh, ⌘, settings, Esc clear.
-
-On macOS 26+ the controls use Liquid Glass; older systems fall back to materials.
-
-The menu bar icon is a bell with a count of unread inbox items plus pending reviews (`bell.slash` on auth errors).
-
-## Self test
+GitPulse is ad-hoc signed but not notarized, so macOS blocks a copy downloaded in a browser the first time you open it. Allow it under **System Settings → Privacy & Security → Open Anyway**, or run:
 
 ```sh
-.build/debug/GitPulse --self-test
+xattr -dr com.apple.quarantine /Applications/GitPulse.app
 ```
 
-Runs the data layer headlessly and prints gh path, login, counts and the first items with their URLs. Exits non-zero on auth errors.
+The one-command install doesn't hit this.
 
-`--test-notification` posts a test banner about 2 seconds after launch (also available in Settings).
-
-`--diagnose` (run the binary inside the installed bundle) prints the bundle id, the status item's on-screen frame, the store's counts and the macOS notification permission, then exits. `GITPULSE_DIAGNOSE_DELAY=30` waits longer before printing:
+### From source
 
 ```sh
-~/Applications/GitPulse.app/Contents/MacOS/GitPulse --diagnose
+git clone https://github.com/Doda94/GitPulse.git
+cd GitPulse
+./build.sh install
 ```
 
-If banners never appear, check System Settings → Notifications → GitPulse; `--diagnose` reports `authorization=denied` when they are off.
+### First launch
 
-## Polling and settings
+1. Click the bell in the menu bar. GitPulse picks up your `gh` login on its own.
+2. Allow notifications when macOS asks, or later in **System Settings → Notifications → GitPulse**.
+3. Optional: turn on **Launch at login** in Settings (**⋯ → Settings…** or **⌘,**).
 
-Notifications poll every 60s by default (30/60/120/300), never faster than GitHub's `X-Poll-Interval`, using `If-Modified-Since` (304s are free). GraphQL (reviews, my PRs) refreshes every 3 minutes, and everything refreshes when the popover opens. Settings (⋯ menu or ⌘,): poll interval, macOS notifications on/off, show CI/subscribed, layout (Tabs/Unified), rows (Comfortable/Compact), group by (Date/Repo/None), appearance (System/Light/Dark), launch at login.
+For orgs with SAML SSO, authorize the token for the org at <https://github.com/settings/tokens> or with `gh auth refresh`. GitPulse shows an **Authorize SSO** button when GitHub asks for it.
 
-## How notifications work
+## Using GitPulse
 
-New notification threads (or threads with newer activity), new review requests, and new reviews by others on your PRs trigger a banner; clicking it opens the item on GitHub. Seen state is stored in UserDefaults, and the first successful fetch of each category is seeded silently, so there is no flood on first launch and restarts do not re-notify. Turning "Show notifications" off still updates the seen state.
+| Key | Action |
+| --- | --- |
+| `↑` `↓` | Select a row |
+| `↩` | Open on GitHub |
+| `E` | Mark as read |
+| `⌘1` `⌘2` `⌘3` | Inbox, Reviews, My PRs |
+| `⌘F` | Search |
+| `⌘R` | Refresh |
+| `⌘,` | Settings |
+| `Esc` | Clear selection or search |
 
-## Known limitations
+Hover a row for **Mark read**, **Copy link** and **Open**. Right-click for the same plus **Open without marking read**. Mark read waits 5 seconds before telling GitHub, so it can be undone (GitHub can't mark a thread unread again). Quitting sends any pending reads first. A blue dot marks items that are new since you last closed the popover.
 
-- Ad-hoc signed only; Launch at login needs the app in `~/Applications` or `/Applications`.
-- "Mark all read" marks every unread thread read on GitHub, including hidden CI/subscribed ones, and GitHub has no API to mark them unread again. It asks for a second click to confirm.
-- GraphQL lists show at most 50 PRs per list; reviews are the last 50 per PR.
-- Background polls use `If-Modified-Since`, so threads you read elsewhere (github.com, email) may linger until the next popover open or manual refresh, which always does a full fetch.
-- A review on your PR can produce two banners: one for the review itself and one for the notification thread GitHub updates on the PR. Reviews by GitHub Apps (`Bot` accounts) are not announced; machine users that are regular accounts are.
-- Review Requests uses `review-requested:@me`, which includes requests to your teams (GitHub's web "Review requests" tab can be narrower).
-- From Login Items / Finder the first fetch can take ~10s (gh reading the keychain from a GUI context).
-- Menu bar icon count and banners only update while the app is running.
+**Settings:** poll interval (30s, 1m, 2m, 5m), banners on or off, show CI activity and subscribed threads (hidden by default), layout (floating **Tabs** or one **Unified** feed), row density, grouping (date, repo, none), appearance, launch at login.
+
+<details>
+<summary><b>How polling and banners work</b></summary>
+
+- Notifications poll every 60s by default and never faster than GitHub's `X-Poll-Interval`. Polls use `If-Modified-Since`, so 304 responses don't count against the rate limit.
+- Reviews and My PRs (GraphQL) refresh every 3 minutes. Everything refreshes when the popover opens.
+- A banner fires for new notification threads (or newer activity on one), new review requests, and new reviews by others on your PRs.
+- Seen state is kept in UserDefaults. The first fetch of each list is recorded silently, so the first launch doesn't flood you and restarts don't re-notify. Turning banners off still updates the seen state.
+
+</details>
+
+<details>
+<summary><b>Troubleshooting</b></summary>
+
+- **No banners:** check **System Settings → Notifications → GitPulse**, or run the diagnostics below, which print `authorization=denied` when banners are off.
+- **Bell with a slash:** GitPulse can't authenticate. Run `gh auth status` and `gh auth login`.
+- **Slow first load from Login Items or Finder:** the first fetch can take ~10s while `gh` reads the keychain from a GUI context.
+
+```sh
+~/Applications/GitPulse.app/Contents/MacOS/GitPulse --diagnose     # bundle id, menu bar item, counts, notification permission
+.build/debug/GitPulse --self-test                                  # data layer only: gh path, login, counts, first items
+~/Applications/GitPulse.app/Contents/MacOS/GitPulse --test-notification
+```
+
+`GITPULSE_DIAGNOSE_DELAY=30` makes `--diagnose` wait longer before printing.
+
+</details>
+
+<details>
+<summary><b>Known limitations</b></summary>
+
+- Ad-hoc signed only. Launch at login needs the app in `~/Applications` or `/Applications`.
+- **Mark all read** marks every unread thread read on GitHub, including hidden CI and subscribed ones, and GitHub has no API to undo that. It asks for a second click to confirm.
+- GraphQL lists show at most 50 PRs per list, and the last 50 reviews per PR.
+- Background polls use `If-Modified-Since`, so threads you read elsewhere may linger until the next popover open or manual refresh, which always does a full fetch.
+- A review on your PR can produce two banners: one for the review and one for the notification thread GitHub updates. Reviews by GitHub Apps (`Bot` accounts) aren't announced.
+- **Reviews** uses `review-requested:@me`, which includes requests to your teams, so it can be broader than GitHub's own "Review requests" tab.
+- The count and banners only update while the app is running.
+
+</details>
+
+## Development
+
+```sh
+swift build                    # debug build
+./build.sh                     # release build -> build/GitPulse.app (ad-hoc signed, no Dock icon)
+./build.sh run                 # build and open from build/
+./build.sh install             # build, copy to ~/Applications, launch
+VERSION=1.1 ./build.sh dmg     # universal build -> build/GitPulse-1.1.dmg
+```
+
+Notifications need a real `.app` bundle with a bundle id, which `build.sh` creates.
+
+**Releasing:** `VERSION=1.1 ./build.sh dmg`, then `gh release create v1.1 build/GitPulse-1.1.dmg`. The installer always picks up the latest release.
+
+**Screenshots:** `scripts/screenshots.sh` regenerates everything in `docs/images` from the app's `--demo` mode, which shows made-up data and never calls GitHub. The terminal running it needs Screen Recording permission.
+
+## License
+
+[MIT](LICENSE) © 2026 Marko Dodig

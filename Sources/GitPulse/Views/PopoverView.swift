@@ -6,8 +6,8 @@ struct PopoverView: View {
     @AppStorage(Prefs.layoutKey) private var layoutRaw = ListLayout.tabs.rawValue
     @AppStorage(Prefs.groupingKey) private var groupingRaw = Grouping.date.rawValue
 
-    @State private var tab: PopoverTab = .inbox
-    @State private var showSettings = false
+    @State private var tab: PopoverTab = Demo.initialTab
+    @State private var showSettings = Demo.startInSettings
     @State private var query = ""
     @State private var repoFilter: Set<String> = []
     @State private var hideDrafts = false
@@ -63,6 +63,7 @@ struct PopoverView: View {
             store.popoverOpened()
             store.refreshOnOpen()
             keys.start(handleKey)
+            if let i = Demo.selectIndex, visibleRows.indices.contains(i) { selection = visibleRows[i].id }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             store.popoverOpened()
