@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Regenerates the README images in docs/images from the app's --demo mode (made-up data, no
-# network). Needs Screen Recording permission for the terminal running it.
+# Regenerates the README images in docs/images from a demo build (made-up data, no network).
+# Needs Screen Recording permission for the terminal running it. Leaves a demo build in
+# build/GitPulse.app; run ./build.sh afterwards for a normal one.
 # Usage: scripts/screenshots.sh [--no-build]
 set -euo pipefail
 
@@ -9,7 +10,7 @@ OUT="docs/images"
 BIN="build/GitPulse.app/Contents/MacOS/GitPulse"
 mkdir -p "$OUT"
 
-[[ "${1:-}" == "--no-build" ]] || ./build.sh >/dev/null
+[[ "${1:-}" == "--no-build" ]] || DEMO=1 ./build.sh >/dev/null
 
 # shot <file> <window flag> [-key value ...]
 shot() {

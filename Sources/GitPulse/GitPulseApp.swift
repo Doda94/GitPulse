@@ -22,7 +22,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         if !Demo.isOn { NotificationManager.shared.configure() }
         AppStore.shared.start()
+        #if DEMO
         if Demo.showcase || Demo.banner { Showcase.open(store: AppStore.shared) }
+        #endif
 
         if CommandLine.arguments.contains("--test-notification") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {

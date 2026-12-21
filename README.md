@@ -152,7 +152,7 @@ Notifications need a real `.app` bundle with a bundle id, which `build.sh` creat
 
 **Releasing:** `VERSION=1.1 ./build.sh dmg`, then `gh release create v1.1 build/GitPulse-1.1.dmg`. The installer always picks up the latest release.
 
-**Screenshots:** `scripts/screenshots.sh` regenerates everything in `docs/images` from the app's `--demo` mode, which shows made-up data and never calls GitHub. The terminal running it needs Screen Recording permission.
+**Screenshots:** `scripts/screenshots.sh` regenerates everything in `docs/images` from a demo build (`DEMO=1 ./build.sh`), which shows made-up data and never calls GitHub. Release builds don't include demo mode. The terminal running the script needs Screen Recording permission.
 
 ## License
 

@@ -5,6 +5,7 @@
 #   run      build and open from build/
 #   dmg      universal (arm64 + x86_64) build -> build/GitPulse-<version>.dmg
 # VERSION=1.2 ./build.sh dmg sets the bundle version (default: 1.0).
+# DEMO=1 ./build.sh compiles in the --demo mode used for README screenshots; never ship that build.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -15,8 +16,10 @@ BUILD_NUMBER="${BUILD_NUMBER:-$(git rev-list --count HEAD 2>/dev/null || echo 1)
 
 SWIFT_ARGS=(-c release)
 if [[ "${1:-}" == "dmg" ]]; then
+  [[ -z "${DEMO:-}" ]] || { echo "Refusing to package a DEMO build" >&2; exit 1; }
   SWIFT_ARGS+=(--arch arm64 --arch x86_64)
 fi
+[[ -z "${DEMO:-}" ]] || SWIFT_ARGS+=(-Xswiftc -DDEMO)
 
 echo "==> swift build ${SWIFT_ARGS[*]}"
 swift build "${SWIFT_ARGS[@]}"

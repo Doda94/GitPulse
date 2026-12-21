@@ -115,10 +115,13 @@ final class AppStore: ObservableObject {
         guard !started else { return }
         started = true
         applyAppearance()
+        #if DEMO
         if Demo.isOn { loadDemoData(); return }
+        #endif
         startLoops()
     }
 
+    #if DEMO
     /// `--demo`: made-up data, no network (see Demo.swift).
     private func loadDemoData() {
         login = Demo.login
@@ -128,6 +131,7 @@ final class AppStore: ObservableObject {
         myPRs = Demo.myPRs
         lastUpdated = Date().addingTimeInterval(-40)
     }
+    #endif
 
     private func applyAppearance() {
         let a = Prefs.appearance.nsAppearance
@@ -305,7 +309,9 @@ final class AppStore: ObservableObject {
     // MARK: Popover lifecycle
 
     func popoverOpened() {
+        #if DEMO
         if Demo.isOn { newSince = Demo.newSince; return }
+        #endif
         newSince = UserDefaults.standard.object(forKey: Prefs.lastClosedKey) as? Date ?? .distantFuture
     }
 

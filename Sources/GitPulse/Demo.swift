@@ -1,6 +1,10 @@
 import AppKit
 import SwiftUI
 
+#if DEMO
+/// Demo builds only (`DEMO=1 ./build.sh`, which scripts/screenshots.sh uses); release builds
+/// compile this out and keep only the stub at the bottom.
+///
 /// `--demo`: fills the store with made-up data and never talks to GitHub. Used for README
 /// screenshots (see scripts/screenshots.sh). Put `--demo` last on the command line: the
 /// `-key value` pairs before it go to the UserDefaults argument domain, which overrides
@@ -344,3 +348,17 @@ extension Color {
                   blue: Double(hex & 0xFF) / 255)
     }
 }
+
+#else
+
+/// Release builds: demo mode is compiled out. These constants let the call sites fold away.
+enum Demo {
+    static let isOn = false
+    static let showcase = false
+    static let banner = false
+    static let initialTab = PopoverTab.inbox
+    static let startInSettings = false
+    static let selectIndex: Int? = nil
+}
+
+#endif
