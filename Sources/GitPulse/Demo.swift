@@ -12,11 +12,31 @@ import SwiftUI
 ///
 /// Extra keys: `-demoTab inbox|reviews|myPRs`, `-demoSettings YES`, `-demoSelect <row index>`.
 /// `--showcase` shows the popover in a plain window over a gradient instead of the menu bar,
-/// and `--banner` shows the README banner. Both print `WINDOW <number>` for `screencapture -l`.
+/// `--banner` shows the README banner and `--social` the 1280x640 link-preview card. All three
+/// print `WINDOW <number>` for `screencapture -l`. `--export-icon <path>` writes the app mark as a
+/// 512px PNG and exits.
 enum Demo {
     static let isOn = CommandLine.arguments.contains("--demo")
     static let showcase = CommandLine.arguments.contains("--showcase")
-    static let banner = CommandLine.arguments.contains("--banner")
+    static let social = CommandLine.arguments.contains("--social")
+    /// `-demoTransparent YES`: no wallpaper, so the capture has an alpha channel (landing page hero).
+    static var transparent: Bool { isOn && UserDefaults.standard.bool(forKey: "demoTransparent") }
+    static let banner = social || CommandLine.arguments.contains("--banner")
+
+    static var exportIconPath: String? {
+        let a = CommandLine.arguments
+        guard let i = a.firstIndex(of: "--export-icon"), i + 1 < a.count else { return nil }
+        return a[i + 1]
+    }
+
+    /// Writes the app mark (transparent corners) as a 512px PNG.
+    @MainActor static func exportIcon(to path: String) -> Bool {
+        let r = ImageRenderer(content: AppMark(size: 232, shadow: false).frame(width: 256, height: 256))
+        r.scale = 2
+        guard let cg = r.cgImage,
+              let png = NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:]) else { return false }
+        return (try? png.write(to: URL(fileURLWithPath: path))) != nil
+    }
 
     static var initialTab: PopoverTab {
         guard isOn else { return .inbox }
@@ -143,7 +163,7 @@ enum Showcase {
     @MainActor
     static func open(store: AppStore) {
         let root: AnyView = Demo.banner
-            ? AnyView(BannerView().environmentObject(store))
+            ? AnyView(BannerView(height: Demo.social ? 640 : 520).environmentObject(store))
             : AnyView(PopoverShowcase().environmentObject(store))
         let host = NSHostingView(rootView: root)
         let size = host.fittingSize
@@ -151,6 +171,10 @@ enum Showcase {
                                styleMask: [.borderless], backing: .buffered, defer: false)
         w.contentView = host
         w.hasShadow = false
+        if Demo.transparent {
+            w.isOpaque = false
+            w.backgroundColor = .clear
+        }
         w.isReleasedWhenClosed = false
         w.center()
         NSApp.activate(ignoringOtherApps: true)
@@ -222,7 +246,7 @@ struct PopoverShowcase: View {
         .padding(.horizontal, 48)
         .padding(.top, 0)
         .padding(.bottom, 56)
-        .background(Wallpaper())
+        .background { if !Demo.transparent { Wallpaper() } }
     }
 }
 
@@ -255,6 +279,7 @@ struct MenuBarStrip: View {
 
 /// README banner: the wordmark on the left, the popover on the right running off the bottom edge.
 struct BannerView: View {
+    var height: CGFloat = 520
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -282,7 +307,7 @@ struct BannerView: View {
                     }
                     .padding(.top, 6)
                 }
-                .padding(.top, 118)
+                .padding(.top, 118 + (height - 520) / 2)
                 .padding(.leading, 84)
                 Spacer(minLength: 0)
                 PopoverPanel()
@@ -291,7 +316,7 @@ struct BannerView: View {
             }
             .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
         }
-        .frame(width: 1280, height: 520, alignment: .top)
+        .frame(width: 1280, height: height, alignment: .top)
         .clipped()
     }
 }

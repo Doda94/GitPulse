@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !Demo.isOn { NotificationManager.shared.configure() }
         AppStore.shared.start()
         #if DEMO
+        if let path = Demo.exportIconPath { exit(Demo.exportIcon(to: path) ? 0 : 1) }
         if Demo.showcase || Demo.banner { Showcase.open(store: AppStore.shared) }
         #endif
 

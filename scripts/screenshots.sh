@@ -37,9 +37,16 @@ shot() {
 }
 
 echo "==> Capturing"
+"$BIN" --export-icon "$OUT/icon.png" --demo && echo "  $OUT/icon.png"
 shot banner.png        --banner
+shot social.png        --social
 shot inbox-light.png   --showcase -demoSelect 3
 shot reviews-light.png --showcase -demoTab reviews
 shot my-prs-dark.png   --showcase -demoTab myPRs -appearance dark
 shot unified-dark.png  --showcase -layout unified -appearance dark
 shot settings-light.png --showcase -demoSettings YES
+shot hero.png          --showcase -demoTransparent YES
+
+# Link previews want 1280x640 and a small file; the capture is 2x.
+sips -z 640 1280 "$OUT/social.png" >/dev/null
+echo "==> Done"

@@ -3,6 +3,12 @@
 </p>
 
 <p align="center">
+  <a href="https://doda94.github.io/GitPulse/"><b>Website</b></a> ·
+  <a href="https://github.com/Doda94/GitPulse/releases/latest"><b>Download</b></a> ·
+  <a href="#install"><b>Install</b></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/Doda94/GitPulse/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/badge/download-latest%20release-2f6be6?logo=github"></a>
   <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-black?logo=apple">
   <img alt="Swift" src="https://img.shields.io/badge/Swift-5.9%2B-F05138?logo=swift&logoColor=white">
@@ -152,7 +158,9 @@ Notifications need a real `.app` bundle with a bundle id, which `build.sh` creat
 
 **Releasing:** `VERSION=1.1 ./build.sh dmg`, then `gh release create v1.1 build/GitPulse-1.1.dmg`. The installer always picks up the latest release.
 
-**Screenshots:** `scripts/screenshots.sh` regenerates everything in `docs/images` from a demo build (`DEMO=1 ./build.sh`), which shows made-up data and never calls GitHub. Release builds don't include demo mode. The terminal running the script needs Screen Recording permission.
+**Website:** `docs/index.html` is the landing page at <https://doda94.github.io/GitPulse/>, served by GitHub Pages from the `docs/` folder on `main`.
+
+**Screenshots:** `scripts/screenshots.sh` regenerates everything in `docs/images` (README and site images, the 1280×640 link-preview card and the icon) from a demo build (`DEMO=1 ./build.sh`), which shows made-up data and never calls GitHub. Release builds don't include demo mode. The terminal running the script needs Screen Recording permission.
 
 ## License
 
