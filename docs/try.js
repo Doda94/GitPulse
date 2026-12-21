@@ -389,15 +389,6 @@
   });
   root.querySelector("[data-try=reset]")?.addEventListener("click", reset);
 
-  // The first banner arrives a few seconds after the demo scrolls into view.
-  let greeted = false;
-  new IntersectionObserver((entries, obs) => {
-    if (entries.some((x) => x.isIntersecting) && !greeted) {
-      greeted = true; obs.disconnect();
-      setTimeout(deliver, 3500);
-    }
-  }, { threshold: 0.5 }).observe(stage);
-
   render(); updated();
   setInterval(updated, 5000);
   window.addEventListener("resize", () => render());
